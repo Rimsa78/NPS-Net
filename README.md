@@ -36,13 +36,13 @@ The NPS-Net checkpoint is attached to release
 
 | File | Model | Place at | SHA-256 |
 | --- | --- | --- | --- |
-| `nps_net.pth` | NPS-Net (full model, B4) | `checkpoints/nps_net/best_model.pth` | `91598eed10b9…` |
+| `nps_net.pth` | NPS-Net (full model, B4) | `checkpoints/b4/best_model.pth` | `91598eed10b9…` |
 
 ```bash
-mkdir -p checkpoints/nps_net
-curl -L -o checkpoints/nps_net/best_model.pth \
+mkdir -p checkpoints/b4
+curl -L -o checkpoints/b4/best_model.pth \
   https://github.com/Rimsa78/NPS-Net/releases/download/v1.0/nps_net.pth
-sha256sum checkpoints/nps_net/best_model.pth   # compare with reproducibility/checkpoints_SHA256SUMS.txt
+sha256sum checkpoints/b4/best_model.pth   # compare with reproducibility/checkpoints_SHA256SUMS.txt
 ```
 
 The checkpoints of all other evaluated models are identified by their SHA-256 digests in
@@ -69,39 +69,32 @@ The RIM-ONE r3 image lists used in the paper are in `reproducibility/rimone_r3/`
 
 ## Training
 
-### NPS-Net (B4, full model, staged training)
+### NPS-Net (B4, full model)
+
+Run from the repository root:
 
 ```bash
-python training/train_ablation.py --variant b4
+PYTHONPATH=training python -m training.train_ablation --variant b4
 ```
 
-Staged schedule (handled internally):
-- **Stage A** (epochs 1–20): polar encoder + monotone heads
-- **Stage B** (epochs 21–30): + shape prior branch
-- **Stage C** (epochs 31–80): + consistency loss, full optimization
+Training runs for 80 epochs. The shape prior and fusion train from the first epoch; the shape-prior auxiliary
+losses start at epoch 20 and the consistency loss at epoch 30 (zero-based), as described in the paper.
 
 ### Ablation variants
 
 ```bash
-python training/train_ablation.py --variant b2   # monotone heads only
-python training/train_ablation.py --variant b3   # + nesting
-python training/train_ablation.py --variant b4   # + shape prior (full)
+PYTHONPATH=training python -m training.train_ablation --variant b2   # monotone heads only
+PYTHONPATH=training python -m training.train_ablation --variant b3   # + nesting
+PYTHONPATH=training python -m training.train_ablation --variant b4   # + shape prior (full)
 ```
 
 ### Baselines
 
-```bash
-python training/train.py --model polar_unet
-python training/train.py --model transunet
-python training/train.py --model dofe
-python training/train.py --model mbg_net
-python training/train.py --model trila
-python training/train.py --model faunet
-python training/train.py --model posal
-python training/train.py --model cenet
-python training/train.py --model medsam     # MedSAM-style ViT trained from scratch ("Scratch ViT")
-python training/train.py --model nnunet
-```
+The baselines are defined in `models/baselines/` and trained by `training/train.py --model <name>`, with
+`<name>` one of `polar_unet`, `transunet`, `dofe`, `mbg_net`, `trila`, `faunet`, `posal`, `cenet`, `medsam`
+(the MedSAM-style ViT trained from scratch, "Scratch ViT" in the paper) and `nnunet`. This trainer and the
+scripts in `evaluation/` come from the original project layout, so their imports may need the paths adjusted to
+your setup.
 
 The pretrained MedSAM arms (decoder-only and full fine-tuning) are trained and evaluated by
 `evaluator/surface_v2/rev_medsam_pretrained_seeded.py`.
@@ -110,15 +103,14 @@ The pretrained MedSAM arms (decoder-only and full fine-tuning) are trained and e
 
 ## Evaluation
 
-```bash
-python evaluation/inference.py --model npsnet --csv data/rim_one_test.csv
-python evaluation/inference.py --model nnunet --csv data/rim_one_test.csv
-```
+`evaluation/` holds the inference scripts: `inference.py` for the baselines, `inference_ablation.py` for plain
+NPS-Net, `inference_polar_tta_ablation.py` for Polar-TTA, and `inference_papila.py`, `inference_refuge.py` and
+`inference_combined.py` for the external cohorts.
 
 All reported values use the common evaluator in `evaluator/surface_v2/` (metric version
 `surface_v2_max_directed_q95_4connected_empty_diagonal`); see its README for the files, their SHA-256 digests
-and how to point them at this repository. Polar-TTA evaluates 27 hypotheses, center offsets
-{0, +8, +16} px per axis and scale factors {0.85, 1.0, 1.15}, and blends the top three by disc confidence.
+and how to point them at this repository. Polar-TTA evaluates 27 hypotheses (center offsets {0, +8, +16} px
+per axis and scale factors {0.85, 1.0, 1.15}), ranks them by a confidence score and blends the top three.
 
 ---
 
@@ -159,7 +151,7 @@ NPS-Net/
   reproducibility/    # manifest, extended tables, RIM-ONE lists, checkpoint digests
   analysis/           # additional analysis and plotting scripts
   Utils/              # cropping, data preparation, timing and visualization utilities
-  checkpoints/        # not tracked; place downloaded weights here
+  checkpoints/        # not tracked; NPS-Net weights go to checkpoints/b4/best_model.pth
 ```
 
 ---
@@ -177,4 +169,6 @@ NPS-Net/
 
 ## License
 
-MIT (see `LICENSE`).
+The code and the released model weights are licensed under
+[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) (see `LICENSE`): free to use, share and adapt
+for research and other non-commercial purposes with attribution; commercial use is not permitted.
