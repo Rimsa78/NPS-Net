@@ -1,0 +1,52 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+dist/
+build/
+*.egg
+.eggs/
+
+# Virtual environments
+.venv/
+venv/
+env/
+.env
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# Model checkpoints (download from HuggingFace)
+checkpoints/
+
+# Data files (not distributed with code)
+data/
+*.csv
+*.h5
+*.hdf5
+
+# Output directories
+figures/
+predictions/
+runs/
+wandb/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+/tmp/
+
+# Released reproducibility material (tracked despite the *.csv rule above)
+!reproducibility/*.csv

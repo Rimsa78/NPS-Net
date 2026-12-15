@@ -1,9 +1,9 @@
 # config.py
 """
-Shared configuration for all baseline models (B1–B4).
+Shared configuration for NPS-Net and all baseline models.
 
-Models: VanillaUNet, AttentionUNet, ResUNet, TransUNet, PolarUNet
-Loss: BCE + Dice (standard, no special shape losses)
+Set DATA_CSV via the environment variable NPS_NET_DATA_CSV, or pass
+--csv explicitly to each training / evaluation script.
 """
 
 import os
@@ -12,7 +12,11 @@ import torch
 # ==============================================================================
 # DATA
 # ==============================================================================
-DATA_CSV = r"/home/rojan/Desktop/phoenix/Map/Glaucoma_Classification.csv"
+DATA_CSV = os.environ.get(
+    "NPS_NET_DATA_CSV",
+    os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                 "data", "train.csv"),
+)
 
 TRAIN_RATIO = 0.70
 VALID_RATIO = 0.15

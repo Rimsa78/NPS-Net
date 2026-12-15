@@ -201,7 +201,7 @@ class ConfidenceGatedFusion(nn.Module):
     """Fuse cup-gate logits with shape-prior logits via entropy-based
     confidence gates.  Only fuses the cup gate:
 
-        L_c = L_c^app + λ_c · Γ_c · logit(S_c)
+        L_c = L_c^app + max(λ_c, 0) · Γ_c · logit(S_c)
 
     Final masks:
         Q = σ(L_c)
@@ -231,7 +231,9 @@ class ConfidenceGatedFusion(nn.Module):
 
         Gamma_c = gamma_c.unsqueeze(2)
 
-        L_c = L_c_app + self.lambda_c * Gamma_c * B_c
+        # max(λ_c, 0) keeps the cup gate radially non-increasing for any learned value
+        # (Theorem 1). It was inactive in every reported run (λ_c > 0 throughout).
+        L_c = L_c_app + self.lambda_c.clamp(min=0.0) * Gamma_c * B_c
 
         Q = torch.sigmoid(L_c)
         P_c = P_d * Q

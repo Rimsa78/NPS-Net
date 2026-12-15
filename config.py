@@ -1,15 +1,10 @@
 # config.py
 #!/usr/bin/env python3
 """
-Ablation Study Configuration — NPS-Net Component Ablation.
+Ablation Study Configuration — NPS-Net Component Ablation (B2, B3, B4).
 
-Shared configuration for all ablation variants (B2, B3, B4).
-Identical hyperparameters to the full NPS-Net for fair comparison.
-
-The only differences across variants are:
-  - Which architectural components are active
-  - Which loss terms are active
-  - Where checkpoints are saved
+Set DATA_CSV via the environment variable NPS_NET_DATA_CSV, or pass
+--csv explicitly to each training script.
 """
 
 import os
@@ -18,7 +13,11 @@ import torch
 # ==============================================================================
 # DATA
 # ==============================================================================
-DATA_CSV = r"/home/rojan/Desktop/phoenix/Map/Glaucoma_Classification.csv"
+_ROOT = os.path.dirname(os.path.abspath(__file__))
+DATA_CSV = os.environ.get(
+    "NPS_NET_DATA_CSV",
+    os.path.join(_ROOT, "data", "train.csv"),
+)
 
 TRAIN_RATIO = 0.70
 VALID_RATIO = 0.15

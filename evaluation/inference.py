@@ -413,13 +413,17 @@ def main():
         type=str,
         required=True,
         choices=[
-            "vanilla",
-            "attunet",
-            "resunet",
             "polar_unet",
             "transunet",
             "beal",
             "dofe",
+            "mbg_net",
+            "trila",
+            "faunet",
+            "posal",
+            "cenet",
+            "medsam",
+            "nnunet",
         ],
     )
     parser.add_argument("--test", action="store_true")

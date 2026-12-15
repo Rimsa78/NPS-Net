@@ -1,16 +1,20 @@
 # train.py
 """
-Unified training script for all baseline models.
+Unified training script for all baseline models compared in the paper.
 
 Usage:
-    python train.py --model vanilla
-    python train.py --model attunet
-    python train.py --model resunet
     python train.py --model polar_unet
     python train.py --model transunet
     python train.py --model beal
     python train.py --model dofe
-    python train.py --model vanilla --resume
+    python train.py --model mbg_net
+    python train.py --model trila
+    python train.py --model faunet
+    python train.py --model posal
+    python train.py --model cenet
+    python train.py --model medsam
+    python train.py --model nnunet
+    python train.py --model polar_unet --resume
 """
 
 import argparse
@@ -24,14 +28,17 @@ import torch.optim as optim
 from torch.amp import GradScaler, autocast
 
 from models.baselines import (
-    build_model,
-    vanilla,
-    attunet,
-    resunet,
     polar_unet,
     transunet,
     beal,
     dofe,
+    mbg_net,
+    trila,
+    faunet,
+    posal,
+    cenet,
+    medsam,
+    nnunet,
 )
 from models.baselines.losses import BaselineLoss
 from training.config import (
@@ -61,13 +68,17 @@ except ImportError:
     HAS_WANDB = False
 
 ALL_MODELS = [
-    "vanilla",
-    "attunet",
-    "resunet",
     "polar_unet",
     "transunet",
     "beal",
     "dofe",
+    "mbg_net",
+    "trila",
+    "faunet",
+    "posal",
+    "cenet",
+    "medsam",
+    "nnunet",
 ]
 
 
@@ -80,22 +91,7 @@ def build_model(model_name):
     """Instantiate the requested baseline model with 2 output channels."""
     model_name = model_name.lower()
 
-    if model_name == "vanilla":
-        from models.baselines.vanilla import VanillaUNet
-
-        return VanillaUNet(in_channels=3, out_channels=2, features=FEATURES)
-
-    elif model_name == "attunet":
-        from models.baselines.attunet import AttentionUNet
-
-        return AttentionUNet(in_channels=3, out_channels=2, features=FEATURES)
-
-    elif model_name == "resunet":
-        from models.baselines.resunet import ResUNet
-
-        return ResUNet(in_channels=3, out_channels=2, features=FEATURES)
-
-    elif model_name == "polar_unet":
+    if model_name == "polar_unet":
         from models.baselines.polar_unet import PolarUNet
 
         return PolarUNet(
@@ -131,6 +127,41 @@ def build_model(model_name):
 
         return DoFE(in_channels=3, out_channels=2, n_domains=N_PSEUDO_DOMAINS)
 
+    elif model_name == "mbg_net":
+        from models.baselines.mbg_net import MBGNet
+
+        return MBGNet(in_channels=3, out_channels=2)
+
+    elif model_name == "trila":
+        from models.baselines.trila import TriLA
+
+        return TriLA(in_channels=3, out_channels=2)
+
+    elif model_name == "faunet":
+        from models.baselines.faunet import FAUNet
+
+        return FAUNet(in_channels=3, out_channels=2)
+
+    elif model_name == "posal":
+        from models.baselines.posal import pOSAL
+
+        return pOSAL(in_channels=3, out_channels=2)
+
+    elif model_name == "cenet":
+        from models.baselines.cenet import CENet
+
+        return CENet(in_channels=3, out_channels=2)
+
+    elif model_name == "medsam":
+        from models.baselines.medsam import MedSAM
+
+        return MedSAM(in_channels=3, out_channels=2)
+
+    elif model_name == "nnunet":
+        from models.baselines.nnunet import NNUNet
+
+        return NNUNet(in_channels=3, out_channels=2)
+
     else:
         raise ValueError(
             f"Unknown model: {model_name}. Choose from: {', '.join(ALL_MODELS)}"
@@ -147,6 +178,22 @@ def build_loss_fn(model_name, device):
         from models.baselines.dofe_loss import DoFELoss
 
         return DoFELoss().to(device)
+    elif model_name == "mbg_net":
+        from models.baselines.mbg_loss import MBGLoss
+
+        return MBGLoss().to(device)
+    elif model_name == "trila":
+        from models.baselines.trila_loss import TriLALoss
+
+        return TriLALoss().to(device)
+    elif model_name == "posal":
+        from models.baselines.posal_loss import pOSALLoss
+
+        return pOSALLoss().to(device)
+    elif model_name == "nnunet":
+        from models.baselines.nnunet_loss import NNUNetLoss
+
+        return NNUNetLoss().to(device)
     else:
         return BaselineLoss().to(device)
 
